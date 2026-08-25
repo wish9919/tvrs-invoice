@@ -1,0 +1,56 @@
+appId: lk.augmara.tvrs-invoice
+productName: TVRS Invoice
+copyright: Copyright © 2026
+
+directories:
+  output: dist
+  buildResources: resources
+
+files:
+  - src/**/*
+  - package.json
+  - "!test/**/*"
+
+# better-sqlite3 v13 ships N-API prebuilds inside the npm package
+# (node_modules/better-sqlite3/prebuilds/<platform>-<arch>.node) and resolves
+# them by platform at runtime. N-API is ABI-stable across Node and Electron
+# versions, so there is nothing to rebuild -- and rebuilding would in fact
+# break the cross-platform packaging. This is what lets the Windows installer
+# be produced from a Mac.
+npmRebuild: false
+
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+
+win:
+  icon: resources/icon.ico
+  files:
+    # Pure exclusions only. An exclude-then-re-include does NOT resurrect a
+    # file, and the ${platform} macro resolves to the host, not the target --
+    # both produce a package with the wrong binary or none at all.
+    - "!**/better-sqlite3/prebuilds/darwin-*.node"
+    - "!**/better-sqlite3/prebuilds/linux*-*.node"
+    - "!**/better-sqlite3/prebuilds/win32-arm64.node"
+  target:
+    - target: nsis
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: TVRS Invoice
+
+mac:
+  icon: resources/icon.icns
+  files:
+    - "!**/better-sqlite3/prebuilds/win32-*.node"
+    - "!**/better-sqlite3/prebuilds/linux*-*.node"
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.business
+
+dmg:
+  title: TVRS Invoice

@@ -1,0 +1,12 @@
+{
+  "name": "tvrs-invoice",
+  "version": "1.0.0",
+  "description": "TVRS invoice entry and dot-matrix form printing for pre-printed continuous stationery",
+  "main": "src/main/index.js",
+  "author": "Augmara",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "better-sqlite3": "^13.0.3"
+  }
+}

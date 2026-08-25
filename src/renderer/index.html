@@ -1,0 +1,244 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>TVRS Invoice</title>
+<link rel="stylesheet" href="styles.css">
+
+<header>
+  <h1>TVRS Invoice</h1>
+  <span class="dealer" id="hDealer"></span>
+  <span class="spacer"></span>
+  <span class="chip" id="hPrinter" title="Printer selected in Settings"></span>
+  <span class="chip" id="hStatus"></span>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-view="entry"    aria-selected="true">Entry <kbd>1</kbd></button>
+  <button role="tab" data-view="register" aria-selected="false">Register <kbd>2</kbd></button>
+  <button role="tab" data-view="invoices" aria-selected="false">Invoices <kbd>3</kbd></button>
+  <button role="tab" data-view="settings" aria-selected="false">Settings <kbd>4</kbd></button>
+</nav>
+
+<main>
+
+<!-- ============================ ENTRY ============================ -->
+<section class="view" data-view="entry" data-active="true">
+ <div class="wrap">
+  <section class="pane" id="entryForm">
+
+    <fieldset>
+      <legend><span class="step">1</span> Tourist</legend>
+      <div class="row"><label for="fName">Name</label>
+        <div><input id="fName" data-cap="fields.name" data-req placeholder="As shown in passport">
+          <div class="cap" data-capfor="fName"></div></div></div>
+      <div class="row"><label for="fPassport">Passport no.</label>
+        <div><input id="fPassport" data-cap="fields.passport" data-req>
+          <div class="cap" data-capfor="fPassport"></div></div></div>
+      <div class="row"><label for="fCountry">Country</label>
+        <div><input id="fCountry" data-cap="fields.country" data-req>
+          <div class="cap" data-capfor="fCountry"></div></div></div>
+      <div class="row"><label for="fArrival">Date of arrival</label>
+        <div><input id="fArrival" type="date" data-req></div></div>
+      <div class="row"><label for="fVisa">Tourist visit visa</label>
+        <span class="inline"><input id="fVisa" type="checkbox" checked>
+        <span class="hint">Prints <b>Yes</b> or <b>No</b> in the box on the form</span></span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">2</span> Invoice</legend>
+      <div class="row"><label for="fInvDate">Invoice date</label>
+        <div><input id="fInvDate" type="date" data-req></div></div>
+      <div class="row"><label for="fVat">VAT rate %</label>
+        <div><input id="fVat" type="number" step="0.5" min="0"></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">3</span> Goods</legend>
+      <table class="items">
+        <thead><tr>
+          <th style="width:22px"></th>
+          <th style="width:74px">Code</th><th>Description</th>
+          <th style="width:44px">Qty</th><th style="width:94px">Value LKR</th>
+          <th style="width:86px">VAT</th><th style="width:94px">Total</th>
+        </tr></thead>
+        <tbody id="itemRows"></tbody>
+      </table>
+      <p class="hint" id="itemsHint"></p>
+      <div id="overflowFlag"></div>
+    </fieldset>
+
+    <div style="height:8px"></div>
+  </section>
+
+  <section class="pane">
+    <div class="stage">
+      <div class="stage-label">
+        <span id="paperLabel">Form preview</span>
+        <span>
+          <button id="btnForm" aria-pressed="true">Form image</button>
+          <button id="btnGuides" aria-pressed="false">Box guides</button>
+          <button id="btnReach" aria-pressed="true">Carriage limit</button>
+        </span>
+      </div>
+      <div class="scaler" id="scaler">
+        <div class="paper" id="paper"><div class="guides" id="guides"></div></div>
+      </div>
+    </div>
+
+    <details id="calBlock">
+      <summary>Calibration &amp; alignment</summary>
+      <div class="nudge">
+        <div class="row" style="grid-template-columns:64px 1fr"><label for="offX">Shift &rarr;</label><input id="offX" type="number" step="0.5"></div>
+        <div class="row" style="grid-template-columns:64px 1fr"><label for="offY">Shift &darr;</label><input id="offY" type="number" step="0.5"></div>
+        <div class="row" style="grid-template-columns:64px 1fr"><label for="offOrigin">Origin</label><input id="offOrigin" type="number" step="0.5"></div>
+      </div>
+      <p class="hint">Millimetres. Print the calibration sheet on a real form, measure how far
+        off the marks land, and shift by that amount. Positive moves right and down.
+        <b>Origin</b> is how far the printer&rsquo;s first column sits from the paper&rsquo;s
+        left edge, set by where the paper sits in the tractors. It must be at least
+        15&nbsp;mm for the head to reach the Total column.</p>
+      <div class="actions">
+        <button class="act ghost" id="btnCal">Print calibration sheet</button>
+        <button class="act ghost" id="btnPrn">Save .prn</button>
+      </div>
+    </details>
+
+    <div style="height:120px"></div>
+  </section>
+ </div>
+
+ <!-- always-visible summary + primary action -->
+ <div class="dock">
+   <div class="dock-fig serial"><span>Serial</span>
+     <b id="dSerial">—</b>
+     <button class="link" id="btnSerial">change</button></div>
+   <div class="dock-fig"><span>Value</span><b id="tValue">0.00</b></div>
+   <div class="dock-fig"><span>VAT</span><b id="tVat">0.00</b></div>
+   <div class="dock-fig grand"><span>Invoice total</span><b id="tTotal">0.00</b></div>
+   <div class="dock-elig" id="elig"></div>
+   <div class="spacer"></div>
+   <div class="dock-actions">
+     <button class="act ghost" id="btnNew" title="Clear and start a new invoice">New</button>
+     <button class="act ghost" id="btnPdf" title="Save the form as a PDF — no printer needed">Save PDF</button>
+     <button class="act ghost" id="btnPrintOnly" title="Print without recording — for reprints">Print only</button>
+     <button class="act" id="btnIssue">Print &amp; record</button>
+   </div>
+ </div>
+</section>
+
+<!-- =========================== REGISTER =========================== -->
+<section class="view pad" data-view="register">
+  <span class="legend">Serial register</span>
+  <p class="hint">Every TVRS form written on is a controlled serial. Every one recorded here,
+    spoiled forms included, so the sequence can be accounted for at audit.</p>
+
+  <div class="stats" id="regStats"></div>
+  <div id="gapFlag"></div>
+
+  <div class="toolbar" style="margin-top:14px">
+    <input id="regQ" placeholder="Search serial, name, passport, country">
+    <select id="regStatus">
+      <option value="">All statuses</option><option value="issued">Issued</option><option value="spoiled">Spoiled</option>
+    </select>
+    <label class="inline hint">From <input id="regFrom" type="date"></label>
+    <label class="inline hint">To <input id="regTo" type="date"></label>
+    <div class="spacer"></div>
+    <button class="act ghost" id="btnCsv">Export CSV</button>
+    <button class="act danger" id="btnSpoil">Record a spoiled form</button>
+  </div>
+
+  <table class="reg">
+    <thead><tr><th>Invoice no.</th><th>Status</th><th>Date</th><th>Tourist</th>
+      <th>Passport</th><th>Country</th><th class="r">Total LKR</th></tr></thead>
+    <tbody id="regRows"></tbody>
+  </table>
+</section>
+
+<!-- =========================== INVOICES =========================== -->
+<section class="view pad" data-view="invoices">
+  <span class="legend">Recent invoices</span>
+  <p class="hint">The full record of every invoice printed &mdash; searchable, viewable,
+    and reusable as the starting point for a similar sale.</p>
+
+  <div class="toolbar" style="margin-top:14px">
+    <input id="invQ" placeholder="Search serial, name, passport, country">
+  </div>
+
+  <table class="reg">
+    <thead><tr><th>Invoice no.</th><th>Date</th><th>Tourist</th><th>Country</th>
+      <th>Items</th><th class="r">Total LKR</th><th></th></tr></thead>
+    <tbody id="invRows"></tbody>
+  </table>
+</section>
+
+<!-- =========================== SETTINGS =========================== -->
+<section class="view" data-view="settings">
+ <div class="settings-grid">
+  <section>
+    <span class="legend">Dealer</span>
+    <p class="hint" style="margin-bottom:10px">Pre-printed on the stationery. Shown in the
+      header so the operator can confirm the right book is loaded &mdash; never printed.</p>
+    <div class="row"><label for="sDealerName">Name</label><input id="sDealerName"></div>
+    <div class="row"><label for="sDealerTin">TIN</label><input id="sDealerTin"></div>
+    <div class="row"><label for="sPrefix">Serial prefix</label><input id="sPrefix" placeholder="AB1234-C"></div>
+    <div class="row"><label for="sNextSerial">Next serial</label><input id="sNextSerial" placeholder="AB1234-C-470386"></div>
+    <div class="row"><div></div><div class="sub">The serial pre-printed on the next blank form. The app
+      advances it after each one recorded, so it never has to be typed during a sale.</div></div>
+  </section>
+
+  <section>
+    <span class="legend">Scheme</span>
+    <p class="hint" style="margin-bottom:10px">IRD revises these; the current values are
+      printed in the form&rsquo;s own footer.</p>
+    <div class="row"><label for="sVat">VAT rate %</label><input id="sVat" type="number" step="0.5" min="0"></div>
+    <div class="row"><label for="sThreshold">Threshold LKR</label><input id="sThreshold" type="number" step="1000" min="0"></div>
+    <div class="row"><label for="sRefund">Refund share %</label><input id="sRefund" type="number" step="1" min="0" max="100"></div>
+  </section>
+
+  <section>
+    <span class="legend">Printer</span>
+    <div class="row"><label for="sPrinter">Printer</label>
+      <select id="sPrinter"><option value="">— none selected —</option></select></div>
+    <div class="row"><div></div><div>
+      <button class="link" id="btnRefreshPrinters">Refresh list</button>
+      &nbsp;·&nbsp;
+      <button class="link" id="btnTestPrint">Send a test print</button>
+    </div></div>
+    <div id="printerResult"></div>
+    <p class="hint" id="printerHint"></p>
+    <p class="hint">No printer here? <b>Save PDF</b> on the Entry screen produces the same
+      form as a file, with the pre-printed boxes drawn so alignment can be checked without
+      the stationery.</p>
+    <div class="row" style="margin-top:10px"><label for="sDraft">Draft mode</label>
+      <span class="inline"><input id="sDraft" type="checkbox"> <span class="hint">Faster; heavier strike</span></span></div>
+    <div class="row"><label for="sDouble">Double-strike</label>
+      <span class="inline"><input id="sDouble" type="checkbox"> <span class="hint">Needed for ply 3 of 3-part paper</span></span></div>
+  </section>
+
+  <section>
+    <span class="legend">Form layout</span>
+    <p class="hint" style="margin-bottom:10px">Millimetres from the paper&rsquo;s top-left
+      corner, sprocket strips included. Each field carries its box width and pitch, which is
+      what the overflow check measures against. <code>r</code> means the text ends at that
+      point rather than starting there.</p>
+    <div id="layoutStatus"></div>
+    <textarea id="layoutBox" spellcheck="false"></textarea>
+    <div class="actions">
+      <button class="act" id="btnApplyLayout">Apply layout</button>
+      <button class="act ghost" id="btnResetLayout">Reset to defaults</button>
+    </div>
+  </section>
+ </div>
+</section>
+
+</main>
+
+<dialog id="dlg"><form method="dialog"><div class="body">
+  <h3 id="dlgTitle"></h3>
+  <div id="dlgBody"></div>
+  <div class="actions" id="dlgActions"></div>
+</div></form></dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>

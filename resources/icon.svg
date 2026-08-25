@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6E3A26"/>
+      <stop offset="1" stop-color="#3F1F14"/>
+    </linearGradient>
+    <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF9F4"/>
+      <stop offset="1" stop-color="#EDE6D9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+
+  <!-- continuous-form sheet, landscape like the real 9.5 x 5.5in stationery -->
+  <g transform="translate(140 268)">
+    <rect x="0" y="0" width="744" height="470" rx="10" fill="url(#sheet)"/>
+
+    <!-- sprocket strips -->
+    <g fill="#3F1F14" opacity="0.30">
+      <rect x="0" y="0" width="52" height="470"/>
+      <rect x="692" y="0" width="52" height="470"/>
+    </g>
+    <g fill="#3F1F14" opacity="0.62">
+      <circle cx="26" cy="48"  r="12"/><circle cx="26" cy="142" r="12"/>
+      <circle cx="26" cy="236" r="12"/><circle cx="26" cy="330" r="12"/>
+      <circle cx="26" cy="424" r="12"/>
+      <circle cx="718" cy="48"  r="12"/><circle cx="718" cy="142" r="12"/>
+      <circle cx="718" cy="236" r="12"/><circle cx="718" cy="330" r="12"/>
+      <circle cx="718" cy="424" r="12"/>
+    </g>
+
+    <!-- pre-printed rules -->
+    <g fill="#C9BCA6">
+      <rect x="92" y="62"  width="250" height="15" rx="7"/>
+      <rect x="92" y="112" width="188" height="15" rx="7"/>
+      <rect x="430" y="62"  width="212" height="15" rx="7"/>
+    </g>
+
+    <!-- goods table -->
+    <g stroke="#C4B69F" stroke-width="5" fill="none">
+      <rect x="92" y="176" width="550" height="212" rx="4"/>
+      <path d="M92 229h550M92 282h550M92 335h550"/>
+      <path d="M300 176v212M470 176v212"/>
+    </g>
+
+    <!-- struck values, in the oxblood of a fresh ribbon -->
+    <g fill="#A5281F">
+      <rect x="112" y="196" width="150" height="14" rx="7"/>
+      <rect x="320" y="196" width="120" height="14" rx="7"/>
+      <rect x="500" y="196" width="122" height="14" rx="7"/>
+      <rect x="112" y="249" width="122" height="14" rx="7"/>
+      <rect x="320" y="249" width="96"  height="14" rx="7"/>
+      <rect x="500" y="249" width="122" height="14" rx="7"/>
+      <rect x="500" y="302" width="122" height="14" rx="7"/>
+    </g>
+  </g>
+
+  <!-- print head, striking the page -->
+  <g transform="translate(596 606)">
+    <rect x="0" y="0" width="250" height="112" rx="26" fill="#173A6B"/>
+    <rect x="0" y="0" width="250" height="112" rx="26" fill="#22548F" opacity="0.45"/>
+    <g fill="#F7F4EE">
+      <circle cx="58"  cy="56" r="15"/><circle cx="112" cy="56" r="15"/>
+      <circle cx="166" cy="56" r="15"/><circle cx="220" cy="42" r="11"/>
+    </g>
+    <rect x="36" y="112" width="178" height="26" rx="13" fill="#173A6B" opacity="0.5"/>
+  </g>
+</svg>
